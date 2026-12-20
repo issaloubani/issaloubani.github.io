@@ -1,4 +1,6 @@
 ---
+import { get } from 'node:https';
+import { text } from 'node:stream/consumers';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Globe from '../components/Globe.astro';
@@ -9,6 +11,20 @@ const sorted = all.sort((a, b) => a.data.order - b.data.order);
 const published = sorted.filter((p) => p.data.kind === 'published');
 const work = sorted.filter((p) => p.data.kind === 'work' && p.data.featured);
 const rest = sorted.filter((p) => p.data.kind === 'work' && !p.data.featured);
+
+// JetBrains sends no CORS header, so this runs at build time and a daily
+// rebuild keeps it fresh. On failure the value in glb-viewer.md is shown.
+// node:https, because fetch() here makes Node crash on exit on Windows.
+const glbDownloads = await new Promise<string | null>((resolve) => {
+  get('https://plugins.jetbrains.com/api/plugins/22024', { agent: false, signal: AbortSignal.timeout(10_000) }, async (res) => {
+    try {
+      const { downloads } = JSON.parse(await text(res));
+      resolve(Number.isInteger(downloads) ? downloads.toLocaleString('en-US') : null);
+    } catch {
+      resolve(null);
+    }
+  }).on('error', () => resolve(null));
+});
 
 const marquee = [
   'Pipecat', 'WebRTC', 'SIP', 'Asterisk', 'AudioSocket', 'STT', 'TTS', 'LLM',
@@ -108,7 +124,7 @@ const description =
                   {p.data.stats.map((s) => (
                     <div>
                       <dt>{s.label}</dt>
-                      <dd>{s.value}</dd>
+                      <dd>{(p.id === 'glb-viewer' && s.label === 'Downloads' && glbDownloads) || s.value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -138,7 +154,7 @@ const description =
 
       {
         work.map((p, i) => (
-          <div class="entry">
+          <div class:list={['entry', { solo: i > 0 && p.data.media.length === 0 }]}>
             <article class="panel">
               <div class="panel-head">
                 <span>{p.data.context}</span>
@@ -226,19 +242,7 @@ const description =
                   </div>
                 </div>
               </div>
-            ) : (
-              <div class="panel gridded">
-                <div class="panel-head">
-                  <span>Capture</span>
-                  <span>pending</span>
-                </div>
-                <div class="panel-body" style="min-height:200px;display:grid;place-items:center">
-                  <span style="color:var(--fg-3);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase">
-                    footage not uploaded
-                  </span>
-                </div>
-              </div>
-            )}
+            ) : null}
           </div>
         ))
       }

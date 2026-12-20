@@ -11,9 +11,7 @@ tags: ["Kotlin", "IntelliJ Platform", "3D"]
 summary: "An IntelliJ plugin that opens and inspects 3D GLB models inside the IDE, so you stop alt-tabbing to a separate viewer."
 stats:
   - label: "Downloads"
-    value: "7,931"
-  - label: "Rating"
-    value: "3.2 / 5"
+    value: "8,839"
   - label: "Plugin ID"
     value: "22024"
 media:

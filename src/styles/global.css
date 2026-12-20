@@ -349,6 +349,7 @@ img, video { display: block; max-width: 100%; }
   gap: 0.7rem;
   margin-bottom: 0.7rem;
 }
+.entry.solo { grid-template-columns: minmax(0, 1fr); }
 .entry .media-pane { padding: 0; }
 .entry .media-pane .inner { padding: 0.5rem; display: grid; gap: 0.5rem; }
 .entry .media-pane img,
